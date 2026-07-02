@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCERT MathQuest - Gamified Class VI Mathematics</title>
+  <meta name="description" content="Embark on an epic adventure to learn all NCERT Class VI Maths chapters! Solve interactive puzzles, unlock badges, earn XP, and complete quizzes.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Confetti particle system canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="app-container">
+    
+    <!-- Global Header -->
+    <header>
+      <div class="logo" id="header-logo">
+        <span class="logo-icon">📐</span>
+        <span>MathQuest VI</span>
+      </div>
+      
+      <div class="header-stats">
+        <div class="stat-pill xp">
+          <span>🌟</span>
+          <span id="header-xp-val">0 XP</span>
+        </div>
+        <div class="stat-pill level">
+          <span>👑</span>
+          <span id="header-level-val">Lvl 1</span>
+        </div>
+        <div class="stat-pill streak">
+          <span>🔥</span>
+          <span id="header-streak-val">1 Day</span>
+        </div>
+        
+        <div class="user-avatar-pill" id="profile-pill-trigger">
+          <div class="avatar-small" id="header-avatar">🧙‍♂️</div>
+          <span id="user-name-display" style="font-weight: 600;">Explorer</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main>
+      
+      <!-- View 1: Profile Setup -->
+      <section id="profile-setup-view" class="view">
+        <h2>👋 Welcome, Explorer!</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Every great journey begins with a name. Set up your mathematical hero profile!</p>
+        
+        <form id="profile-form">
+          <div class="input-group">
+            <label for="username-input">Enter Hero Name</label>
+            <input type="text" id="username-input" placeholder="e.g. Ramanujan Fan" required maxlength="18">
+          </div>
+          
+          <label style="font-size: 14px; font-weight: 600; color: var(--text-muted); display: block; text-align: left; margin-bottom: 10px;">Select Your Avatar</label>
+          <div class="avatar-grid">
+            <button type="button" class="avatar-select-btn selected" data-avatar="🧙‍♂️">🧙‍♂️</button>
+            <button type="button" class="avatar-select-btn" data-avatar="👩‍🚀">👩‍🚀</button>
+            <button type="button" class="avatar-select-btn" data-avatar="🤖">🤖</button>
+            <button type="button" class="avatar-select-btn" data-avatar="🦊">🦊</button>
+            <button type="button" class="avatar-select-btn" data-avatar="🦄">🦄</button>
+            <button type="button" class="avatar-select-btn" data-avatar="🦁">🦁</button>
+            <button type="button" class="avatar-select-btn" data-avatar="🦖">🦖</button>
+            <button type="button" class="avatar-select-btn" data-avatar="🐙">🐙</button>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; height: 50px;">
+            Enter Mathland ➔
+          </button>
+        </form>
+      </section>
+
+      <!-- View 2: Dashboard (Map + Sidebar) -->
+      <section id="dashboard-view" class="view">
+        <div class="dashboard-layout">
+          
+          <!-- Level Map Journey Column -->
+          <div class="map-container">
+            <div class="map-title">
+              <span>🗺️</span>
+              <span>Your Math Journey Path</span>
+            </div>
+            
+            <!-- Connection Line Overlay -->
+            <svg class="map-path-svg" id="map-path">
+              <path id="map-path-line" class="map-path-line" />
+              <path id="map-path-line-active" class="map-path-line-active" />
+            </svg>
+            
+            <!-- Level Buttons Mount here -->
+            <div class="level-nodes-container" id="level-nodes">
+              <!-- Dynamically populated in app.js -->
+            </div>
+          </div>
+          
+          <!-- Sidebar Stats Column -->
+          <div class="dashboard-sidebar">
+            
+            <!-- Profile Card -->
+            <div class="sidebar-panel">
+              <h3>👤 Your Hero Card</h3>
+              <div class="profile-card">
+                <div class="avatar-large" id="profile-avatar">🧙‍♂️</div>
+                <div class="profile-info">
+                  <div class="profile-name" id="profile-name-text">Ramanujan Fan</div>
+                  <div class="profile-rank" id="profile-rank-text">Level 1 Scholar</div>
+                </div>
+              </div>
+              
+              <div style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; margin-bottom: 6px;">
+                  <span>Rank Progress</span>
+                  <span id="xp-ratio-text">0 / 300 XP</span>
+                </div>
+                <div style="height: 10px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-card);">
+                  <div id="xp-bar-fill" style="height: 100%; width: 0%; background: linear-gradient(to right, #818cf8, #fbbf24); transition: width 0.3s;"></div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Badges Shelf -->
+            <div class="sidebar-panel">
+              <h3>🏆 Badges Showcase</h3>
+              <div class="badges-shelf-grid" id="badges-shelf">
+                <!-- Badges populated dynamically in app.js -->
+              </div>
+            </div>
+
+            <!-- Leaderboard Competitors -->
+            <div class="sidebar-panel">
+              <h3>⚡ Scholar Leaderboard</h3>
+              <div class="leaderboard-list" id="leaderboard-list">
+                <!-- Leaderboard populated dynamically in app.js -->
+              </div>
+            </div>
+            
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- View 3: Learning Module Panel -->
+      <section id="learn-view" class="view">
+        <button class="btn btn-secondary back-to-map-btn" onclick="window.playNotificationSound('click'); showView('dashboard-view');">
+          ⬅ Back to Map
+        </button>
+        
+        <div class="learn-layout">
+          <!-- Textbook Theory Left Column -->
+          <div class="chapter-paper">
+            <div class="chapter-header">
+              <div class="chapter-number-tag" id="learn-ch-num">Chapter 1</div>
+              <h1 class="chapter-title-main" id="learn-ch-title">Patterns in Mathematics</h1>
+            </div>
+            
+            <!-- Mascot Box -->
+            <div class="mascot-container">
+              <div class="mascot-avatar" id="mascot-emoji">🐼</div>
+              <div class="mascot-speech">
+                <div class="mascot-name" id="mascot-name-label">Pat the Panda 🐼</div>
+                <div class="mascot-dialogue" id="mascot-dialogue-text">Let's solve patterns to open the hidden chest!</div>
+              </div>
+            </div>
+            
+            <!-- Theory Content -->
+            <div class="chapter-body-content" id="learn-theory-text">
+              <!-- Content injected in app.js -->
+            </div>
+          </div>
+          
+          <!-- Interactive Widget Side Column -->
+          <div class="learn-sidebar-controls">
+            <div class="sidebar-panel">
+              <h3>🧪 Math Lab: Interactive Activity</h3>
+              <div id="interactive-widget-box">
+                <!-- Custom active HTML widget injected here -->
+              </div>
+            </div>
+            
+            <button class="btn btn-accent btn-secondary" style="height: 55px; width: 100%; font-size: 16px;" id="start-quiz-btn" onclick="window.startQuizTrigger()">
+              🔒 Complete Interactive Lab first
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Gamified MCQ Quiz View -->
+      <section id="quiz-view" class="view">
+        <div class="quiz-panel-container">
+          
+          <!-- Quiz Header -->
+          <div class="quiz-header-row">
+            <div class="quiz-title" id="quiz-chapter-title">Patterns in Mathematics - Quiz</div>
+            <div class="hearts-row" id="quiz-lives-container">
+              <!-- Hearts generated dynamically -->
+            </div>
+          </div>
+          
+          <!-- Progress Bar -->
+          <div class="quiz-progress-bar-container">
+            <div class="quiz-progress-bar-fill" id="quiz-progress"></div>
+          </div>
+          
+          <!-- Question Panel -->
+          <div class="quiz-question-box">
+            <div style="font-size: 13px; font-weight: 800; color: var(--color-primary-light); text-transform: uppercase; margin-bottom: 6px;" id="question-title">Question 1 of 5</div>
+            <div class="quiz-question-text" id="question-content">What is the next number in the pattern?</div>
+          </div>
+          
+          <!-- Options list -->
+          <div class="quiz-options-list" id="quiz-options">
+            <!-- Options button list generated in app.js -->
+          </div>
+          
+          <!-- Explanation Reveal -->
+          <div class="quiz-explanation-box" id="quiz-explanation-box" style="display: none;">
+            <div class="quiz-explanation-title">💡 Explanation</div>
+            <div class="quiz-explanation-text" id="explanation-content">This is why the answer is correct!</div>
+          </div>
+          
+          <!-- Bottom Navigation button -->
+          <button class="btn btn-primary" id="next-question-btn" style="width: 100%; height: 50px; display: none;" onclick="window.nextQuizStepTrigger()">
+            Next Question ➔
+          </button>
+          
+        </div>
+      </section>
+
+      <!-- View 5: Feedback / Score View -->
+      <section id="feedback-view" class="view">
+        <div class="feedback-box">
+          <div class="feedback-emoji" id="feedback-icon">🎉</div>
+          <h2 class="feedback-title" id="feedback-title-text">Perfect Score!</h2>
+          
+          <div style="font-size: 14px; text-transform: uppercase; color: var(--text-muted); font-weight: bold; letter-spacing: 2px; margin-top: 10px;">Scorecard</div>
+          <div class="feedback-score-radial" id="feedback-score-radial">5 / 5</div>
+          
+          <p class="feedback-msg" id="feedback-msg-text">Amazing job! Gigi is super proud of you!</p>
+          
+          <!-- Rewards shelf -->
+          <div class="feedback-rewards" id="feedback-rewards-list">
+            <!-- XP or crown labels -->
+          </div>
+          
+          <button class="btn btn-primary" style="height: 50px; padding: 0 40px;" onclick="window.playNotificationSound('click'); showView('dashboard-view'); renderDashboard();">
+            Continue Journey ➔
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>© 2026 MathQuest VI. Aligned with NCERT Class VI Mathematics (NEP *Ganita Prakash* curriculum).</p>
+      <p style="margin-top: 6px; font-size: 11px; opacity: 0.6;">Synthesized dynamic audio utilizing Web Audio API. Built with HTML5 & Vanilla CSS.</p>
+    </footer>
+
+  </div>
+
+  <!-- Load Scripts -->
+  <script src="chapters.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
